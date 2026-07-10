@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/vite-env.d.ts","./src/components/diffviewer.tsx","./src/components/layout.tsx","./src/components/loginform.tsx","./src/components/pageeditor.tsx","./src/components/pagehistory.tsx","./src/components/pagelist.tsx","./src/components/pageview.tsx","./src/context/authcontext.tsx"],"version":"5.9.3"}

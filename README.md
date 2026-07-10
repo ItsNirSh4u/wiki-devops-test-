@@ -1,4 +1,4 @@
-# Wiki Devops
+# Wiki
 
 A simple wiki application built with React, Express, TypeScript, and MongoDB.
 
@@ -10,10 +10,7 @@ A simple wiki application built with React, Express, TypeScript, and MongoDB.
 ## Setup
 
 ```bash
-# Install all dependencies (server + client)
 npm install
-
-# Copy environment file and adjust if needed
 cp .env.example .env
 ```
 
@@ -27,7 +24,16 @@ npm run dev
 
 Open **http://localhost:5173** in your browser.
 
-> The Vite dev server proxies `/api/*` requests to Express, so all API calls work seamlessly.
+> The Vite dev server proxies `/api/*` and `/uploads/*` requests to Express.
+
+## Production Build
+
+```bash
+npm run build
+npm start
+```
+
+The Express server serves both the API and the built frontend on port 3000.
 
 ## Environment Variables
 
@@ -35,43 +41,14 @@ Open **http://localhost:5173** in your browser.
 | ------------------ | ------------------------------------------------ | ------------------------------ |
 | `PORT`             | `3000`                                           | Express server port            |
 | `MONGODB_URI`      | `mongodb://127.0.0.1:27017/wiki-devops`          | MongoDB connection string      |
-| `EDITOR_PASSWORD`  | `admin123`                                       | Password to access the editor  |
+| `EDITOR_PASSWORD`  | `admin123`                                       | Admin key for creating editors |
 | `SESSION_SECRET`   | `dev-secret`                                     | Session encryption secret      |
-
-## Production Build
-
-```bash
-# Build the React frontend
-npm run build
-
-# Start the Express server (serves both API and built frontend)
-npm start
-```
-
-## Deploy with Docker
-
-```bash
-# Start both the app and MongoDB
-docker compose up -d
-
-# Open http://localhost:3000
-```
-
-To stop:
-
-```bash
-docker compose down
-```
-
-To remove data as well:
-
-```bash
-docker compose down -v
-```
 
 ## Usage
 
 1. Open the app and browse published pages on the home page.
-2. Click **Login** and enter the editor password (`EDITOR_PASSWORD` env var, default `admin123`).
+2. Click **Register** to create an editor account (requires `EDITOR_PASSWORD`).
 3. Once authenticated, you can **create**, **edit**, **delete**, and **publish/unpublish** pages.
 4. Unpublished pages are only visible to authenticated editors.
+5. Use the Markdown editor toolbar to format content, add images, and preview.
+6. Page history is automatically saved — view, compare, and restore previous versions.
