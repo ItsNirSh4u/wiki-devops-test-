@@ -79,7 +79,7 @@ export default function PageEditor() {
   }, []);
 
   if (!isAuthenticated) {
-    return <div className="card p-5 text-center"><p className="fs-5 mb-3">You must be logged in to edit pages.</p><Link className="btn btn-wiki btn-wiki-primary" to="/login">Login</Link></div>;
+    return <div className="card p-5 text-center"><p className="fs-5 mb-3">You must be logged in to edit pages.</p><Link className="btn btn-wiki btn-wiki-primary" to="/login" data-testid="editor-login-link">Login</Link></div>;
   }
 
   const uploadAndInsert = async (file: File) => {
@@ -191,7 +191,7 @@ export default function PageEditor() {
 
         <form onSubmit={handleSubmit}>
           <div className="card p-4 mb-4">
-            <input className="form-page-title form-control" placeholder="Page title..." value={title} onChange={e => setTitle(e.target.value)} required disabled={saving} />
+            <input className="form-page-title form-control" placeholder="Page title..." value={title} onChange={e => setTitle(e.target.value)} required disabled={saving} data-testid="editor-title-input" />
           </div>
 
           <div className="mb-4">
@@ -199,11 +199,11 @@ export default function PageEditor() {
               {toolbarButtons.map((btn, i) => {
                 if ('type' in btn && btn.type === 'divider') return <div key={i} className="divider" />;
                 const b = btn as { cmd: string; label: string; title: string };
-                return <button key={b.cmd} type="button" title={b.title} onMouseDown={e => { e.preventDefault(); handleToolbar(b.cmd); }}>{b.label}</button>;
+                return <button key={b.cmd} type="button" title={b.title} onMouseDown={e => { e.preventDefault(); handleToolbar(b.cmd); }} data-testid={`editor-toolbar-${b.cmd}`}>{b.label}</button>;
               })}
               <div className="ms-auto d-flex align-items-center gap-2">
                 {uploading && <small className="text-muted">Uploading...</small>}
-                <button type="button" className={`btn btn-sm ${preview ? 'btn-primary' : 'btn-outline-secondary'}`} style={{ borderRadius: '6px', fontSize: '0.75rem' }} onClick={() => setPreview(p => !p)}>{preview ? 'Edit' : 'Preview'}</button>
+                <button type="button" className={`btn btn-sm ${preview ? 'btn-primary' : 'btn-outline-secondary'}`} style={{ borderRadius: '6px', fontSize: '0.75rem' }} onClick={() => setPreview(p => !p)} data-testid="editor-preview-toggle">{preview ? 'Edit' : 'Preview'}</button>
               </div>
             </div>
 
@@ -218,16 +218,17 @@ export default function PageEditor() {
               ) : (
                 <textarea ref={textareaRef} className="form-control editor-textarea" rows={20} value={content} onChange={e => setContent(e.target.value)} disabled={saving}
                   placeholder={'# Hello World\n\nWrite your content in Markdown...'}
+                  data-testid="editor-textarea"
                 />
               )}
             </div>
 
-            <input ref={fileInputRef} type="file" accept="image/*" className="d-none" onChange={handleFileSelect} />
+            <input ref={fileInputRef} type="file" accept="image/*" className="d-none" onChange={handleFileSelect} data-testid="editor-file-input" />
           </div>
 
           <div className="d-flex justify-content-between align-items-center">
-            <Link className="btn btn-wiki btn-wiki-ghost" to={isEdit ? `/wiki/${slug}` : '/'}>Cancel</Link>
-            <button className="btn btn-wiki btn-wiki-primary" type="submit" disabled={saving}>
+            <Link className="btn btn-wiki btn-wiki-ghost" to={isEdit ? `/wiki/${slug}` : '/'} data-testid="editor-cancel-link">Cancel</Link>
+            <button className="btn btn-wiki btn-wiki-primary" type="submit" disabled={saving} data-testid="editor-save-btn">
               {saving ? <><span className="spinner-border spinner-border-sm me-2" role="status" />Saving...</> : <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="me-1" style={{ verticalAlign: '-2px' }}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></svg>{isEdit ? 'Save Changes' : 'Create Page'}</>}
             </button>
           </div>
@@ -238,18 +239,18 @@ export default function PageEditor() {
             <div className="card p-4 position-absolute" style={{ top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '420px', maxWidth: '90vw' }} onClick={e => e.stopPropagation()}>
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="fw-bold mb-0">Insert Image</h5>
-                <button type="button" className="btn-close" onClick={() => setShowImageDialog(false)} />
+                <button type="button" className="btn-close" onClick={() => setShowImageDialog(false)} data-testid="editor-image-close-btn" />
               </div>
               <div className="format-tabs mb-3">
-                <button className={`format-tab ${imageDialogTab === 'upload' ? 'active' : ''}`} onClick={() => setImageDialogTab('upload')}>Upload</button>
-                <button className={`format-tab ${imageDialogTab === 'url' ? 'active' : ''}`} onClick={() => setImageDialogTab('url')}>URL</button>
+                <button className={`format-tab ${imageDialogTab === 'upload' ? 'active' : ''}`} onClick={() => setImageDialogTab('upload')} data-testid="editor-image-upload-tab">Upload</button>
+                <button className={`format-tab ${imageDialogTab === 'url' ? 'active' : ''}`} onClick={() => setImageDialogTab('url')} data-testid="editor-image-url-tab">URL</button>
               </div>
 
               {imageDialogTab === 'upload' ? (
                 <div>
                   <div className="d-flex flex-column align-items-center justify-content-center p-4 rounded-3"
                     style={{ border: '2px dashed var(--color-border)', background: 'var(--color-bg)', cursor: 'pointer', minHeight: '120px' }}
-                    onClick={() => !uploading && fileInputRef.current?.click()}>
+                    onClick={() => !uploading && fileInputRef.current?.click()} data-testid="editor-image-upload-area">
                     {previewUrl ? (
                       <div className="text-center position-relative">
                         <img src={previewUrl} alt="preview" style={{ maxHeight: '180px', maxWidth: '100%', borderRadius: '8px' }} />
@@ -281,8 +282,8 @@ export default function PageEditor() {
                 </div>
               ) : (
                 <div className="d-flex gap-2">
-                  <input className="form-control" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} />
-                  <button className="btn btn-wiki btn-wiki-primary btn-sm" onClick={handleInsertUrl}>Insert</button>
+                  <input className="form-control" placeholder="https://example.com/image.jpg" value={imageUrl} onChange={e => setImageUrl(e.target.value)} data-testid="editor-image-url-input" />
+                  <button className="btn btn-wiki btn-wiki-primary btn-sm" onClick={handleInsertUrl} data-testid="editor-image-insert-btn">Insert</button>
                 </div>
               )}
             </div>

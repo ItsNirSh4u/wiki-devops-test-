@@ -63,7 +63,7 @@ export default function PageList() {
             <p className="text-muted mb-0">{pages.length} {pages.length === 1 ? 'page' : 'pages'} total</p>
           </div>
           {isAuthenticated && (
-            <Link className="btn btn-wiki btn-wiki-primary" to="/wiki/new">
+            <Link className="btn btn-wiki btn-wiki-primary" to="/wiki/new" data-testid="pagelist-create-page-link">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="me-1" style={{ verticalAlign: '-2px' }}>
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
@@ -78,10 +78,11 @@ export default function PageList() {
             placeholder="Filter pages by title..."
             value={search}
             onChange={e => setSearch(e.target.value)}
+            data-testid="pagelist-search-input"
           />
           <div className="format-tabs">
             {(['all', 'published', 'draft'] as const).map(f => (
-              <button key={f} className={`format-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
+              <button key={f} className={`format-tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)} data-testid={`pagelist-filter-${f}`}>
                 {f.charAt(0).toUpperCase() + f.slice(1)}
               </button>
             ))}
@@ -95,7 +96,7 @@ export default function PageList() {
             </div>
             <p className="fs-5 fw-medium">No pages found</p>
             <p className="text-muted">{isAuthenticated ? 'Create your first wiki page to get started.' : 'No published pages yet.'}</p>
-            {isAuthenticated && <Link className="btn btn-wiki btn-wiki-primary mt-2" to="/wiki/new">Create Page</Link>}
+            {isAuthenticated && <Link className="btn btn-wiki btn-wiki-primary mt-2" to="/wiki/new" data-testid="pagelist-empty-create-link">Create Page</Link>}
           </div>
         ) : (
           <div className="d-flex flex-column gap-3">
@@ -104,7 +105,7 @@ export default function PageList() {
                 <div className="d-flex justify-content-between align-items-start">
                   <div className="flex-grow-1 min-width-0 me-3">
                     <div className="d-flex align-items-center gap-2 mb-1">
-                      <Link to={`/wiki/${page.slug}`} className="card-title fs-5 text-decoration-none" style={{ color: 'inherit' }}>
+                      <Link to={`/wiki/${page.slug}`} className="card-title fs-5 text-decoration-none" style={{ color: 'inherit' }} data-testid={`pagelist-page-link-${page.slug}`}>
                         {page.title}
                       </Link>
                       {page.published
@@ -122,11 +123,12 @@ export default function PageList() {
                         style={{ borderRadius: '6px', fontSize: '0.75rem' }}
                         onClick={() => handleTogglePublish(page.slug)}
                         title={page.published ? 'Unpublish' : 'Publish'}
+                        data-testid={`pagelist-publish-btn-${page.slug}`}
                       >
                         {page.published ? 'Unpublish' : 'Publish'}
                       </button>
-                      <Link className="btn btn-sm btn-outline-primary" style={{ borderRadius: '6px', fontSize: '0.75rem' }} to={`/wiki/${page.slug}/edit`}>Edit</Link>
-                      <button className="btn btn-sm btn-outline-danger" style={{ borderRadius: '6px', fontSize: '0.75rem' }} onClick={() => handleDelete(page.slug)}>
+                      <Link className="btn btn-sm btn-outline-primary" style={{ borderRadius: '6px', fontSize: '0.75rem' }} to={`/wiki/${page.slug}/edit`} data-testid={`pagelist-edit-link-${page.slug}`}>Edit</Link>
+                      <button className="btn btn-sm btn-outline-danger" style={{ borderRadius: '6px', fontSize: '0.75rem' }} onClick={() => handleDelete(page.slug)} data-testid={`pagelist-delete-btn-${page.slug}`}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
                       </button>
                     </div>
@@ -146,7 +148,7 @@ export default function PageList() {
           ) : (
             <div className="d-flex flex-column gap-1 mt-2">
               {recent.map(p => (
-                <Link key={p._id} to={`/wiki/${p.slug}`} className="nav-link-page small text-decoration-none d-flex align-items-center gap-2">
+                <Link key={p._id} to={`/wiki/${p.slug}`} className="nav-link-page small text-decoration-none d-flex align-items-center gap-2" data-testid={`pagelist-recent-link-${p.slug}`}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ flexShrink: 0, opacity: 0.5 }}>
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" />
                   </svg>
@@ -176,7 +178,7 @@ export default function PageList() {
           {isAuthenticated && (
             <>
               <hr className="my-3" />
-              <Link className="btn btn-wiki btn-wiki-primary btn-sm w-100" to="/wiki/new">
+              <Link className="btn btn-wiki btn-wiki-primary btn-sm w-100" to="/wiki/new" data-testid="pagelist-sidebar-create-link">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="me-1" style={{ verticalAlign: '-2px' }}>
                   <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
                 </svg>

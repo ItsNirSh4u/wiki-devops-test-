@@ -68,9 +68,9 @@ export default function PageHistory() {
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h1 style={{ fontWeight: 700, letterSpacing: '-0.03em' }}>Page History</h1>
-            <Link to={`/wiki/${slug}`} className="text-decoration-none small">{page.title}</Link>
+            <Link to={`/wiki/${slug}`} className="text-decoration-none small" data-testid="history-page-link">{page.title}</Link>
           </div>
-          <Link className="btn btn-wiki btn-wiki-ghost btn-sm" to={`/wiki/${slug}`}>View Page</Link>
+          <Link className="btn btn-wiki btn-wiki-ghost btn-sm" to={`/wiki/${slug}`} data-testid="history-view-page-link">View Page</Link>
         </div>
 
         {versions.length === 0 ? (
@@ -82,16 +82,16 @@ export default function PageHistory() {
                 <h6 className="fw-bold mb-0" style={{ fontSize: '0.8rem' }}>Compare versions</h6>
               </div>
               <div className="d-flex align-items-center gap-2 flex-wrap">
-                <select className="form-select form-select-sm" style={{ width: 'auto' }} value={compareV1 ?? ''} onChange={e => { setCompareV1(e.target.value ? Number(e.target.value) : null); setShowDiff(false); }}>
+                <select className="form-select form-select-sm" style={{ width: 'auto' }} value={compareV1 ?? ''} onChange={e => { setCompareV1(e.target.value ? Number(e.target.value) : null); setShowDiff(false); }} data-testid="history-compare-older-select">
                   <option value="">Select older...</option>
                   {versions.map(v => <option key={v.version} value={v.version}>v{v.version} — {v.updatedBy}</option>)}
                 </select>
                 <span className="text-muted">vs</span>
-                <select className="form-select form-select-sm" style={{ width: 'auto' }} value={compareV2 ?? ''} onChange={e => { setCompareV2(e.target.value ? Number(e.target.value) : null); setShowDiff(false); }}>
+                <select className="form-select form-select-sm" style={{ width: 'auto' }} value={compareV2 ?? ''} onChange={e => { setCompareV2(e.target.value ? Number(e.target.value) : null); setShowDiff(false); }} data-testid="history-compare-newer-select">
                   <option value="">Select newer...</option>
                   {versions.map(v => <option key={v.version} value={v.version}>v{v.version} — {v.updatedBy}</option>)}
                 </select>
-                <button className="btn btn-wiki btn-wiki-primary btn-sm" disabled={compareV1 === null || compareV2 === null || compareV1 === compareV2} onClick={handleCompare}>Compare</button>
+                <button className="btn btn-wiki btn-wiki-primary btn-sm" disabled={compareV1 === null || compareV2 === null || compareV1 === compareV2} onClick={handleCompare} data-testid="history-compare-btn">Compare</button>
               </div>
             </div>
 
@@ -118,7 +118,7 @@ export default function PageHistory() {
                   {isAuthenticated && (
                     <div className="d-flex gap-1">
                       {v.version !== versions[0].version && (
-                        <button className="btn btn-sm btn-outline-warning" style={{ borderRadius: '6px', fontSize: '0.75rem' }} disabled={restoring === v.version} onClick={() => handleRestore(v.version)}>
+                        <button className="btn btn-sm btn-outline-warning" style={{ borderRadius: '6px', fontSize: '0.75rem' }} disabled={restoring === v.version} onClick={() => handleRestore(v.version)} data-testid={`history-restore-btn-${v.version}`}>
                           {restoring === v.version ? 'Restoring...' : 'Restore'}
                         </button>
                       )}

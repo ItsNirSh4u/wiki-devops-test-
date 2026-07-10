@@ -53,13 +53,13 @@ export default function PageView() {
             </div>
             {isAuthenticated && (
               <div className="d-flex gap-2">
-                <Link className="btn btn-wiki btn-wiki-primary btn-sm flex-shrink-0" to={`/wiki/${page.slug}/edit`}>
+                <Link className="btn btn-wiki btn-wiki-primary btn-sm flex-shrink-0" to={`/wiki/${page.slug}/edit`} data-testid="pageview-edit-link">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="me-1" style={{ verticalAlign: '-2px' }}>
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
                   Edit
                 </Link>
-                <Link className="btn btn-wiki btn-wiki-ghost btn-sm flex-shrink-0" to={`/wiki/${page.slug}/history`}>History</Link>
+                <Link className="btn btn-wiki btn-wiki-ghost btn-sm flex-shrink-0" to={`/wiki/${page.slug}/history`} data-testid="pageview-history-link">History</Link>
               </div>
             )}
           </div>
@@ -73,7 +73,7 @@ export default function PageView() {
               <hr className="my-4" />
               <div className="d-flex justify-content-between gap-3">
                 {prevPage ? (
-                  <Link to={`/wiki/${prevPage.slug}`} className="page-nav-card text-decoration-none flex-grow-1">
+                  <Link to={`/wiki/${prevPage.slug}`} className="page-nav-card text-decoration-none flex-grow-1" data-testid="pageview-prev-link">
                     <small className="text-muted d-block mb-1">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: '-1px' }}><polyline points="15 18 9 12 15 6" /></svg>
                       Previous
@@ -82,7 +82,7 @@ export default function PageView() {
                   </Link>
                 ) : <div />}
                 {nextPage ? (
-                  <Link to={`/wiki/${nextPage.slug}`} className="page-nav-card text-decoration-none flex-grow-1 text-end">
+                  <Link to={`/wiki/${nextPage.slug}`} className="page-nav-card text-decoration-none flex-grow-1 text-end" data-testid="pageview-next-link">
                     <small className="text-muted d-block mb-1">
                       Next<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: '-1px' }}><polyline points="9 18 15 12 9 6" /></svg>
                     </small>
@@ -102,7 +102,7 @@ export default function PageView() {
             <nav className="d-flex flex-column gap-1" style={{ fontSize: '0.85rem' }}>
               {toc.map((h, i) => (
                 <a key={i} href={`#${h.anchor}`} className="text-decoration-none nav-link-page" style={{ paddingLeft: h.level === 2 ? '1rem' : '0.5rem', fontSize: '0.8rem' }}
-                  onClick={e => { e.preventDefault(); document.getElementById(h.anchor)?.scrollIntoView({ behavior: 'smooth' }); }}>
+                  onClick={e => { e.preventDefault(); document.getElementById(h.anchor)?.scrollIntoView({ behavior: 'smooth' }); }} data-testid={`pageview-toc-link-${i}`}>
                   {h.text}
                 </a>
               ))}

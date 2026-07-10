@@ -55,8 +55,8 @@ export default function LoginForm() {
           </div>
 
           <div className="format-tabs mb-4 justify-content-center">
-            <button className={`format-tab ${tab === 'login' ? 'active' : ''}`} onClick={() => { setTab('login'); setError(''); setSuccess(''); }}>Login</button>
-            <button className={`format-tab ${tab === 'register' ? 'active' : ''}`} onClick={() => { setTab('register'); setError(''); setSuccess(''); }}>Register</button>
+            <button className={`format-tab ${tab === 'login' ? 'active' : ''}`} onClick={() => { setTab('login'); setError(''); setSuccess(''); }} data-testid="login-login-tab">Login</button>
+            <button className={`format-tab ${tab === 'register' ? 'active' : ''}`} onClick={() => { setTab('register'); setError(''); setSuccess(''); }} data-testid="login-register-tab">Register</button>
           </div>
 
           {tab === 'login' ? (
@@ -67,13 +67,13 @@ export default function LoginForm() {
               <form onSubmit={handleLogin}>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Username</label>
-                  <input className="form-control form-control-lg" placeholder="Enter username..." value={username} onChange={e => setUsername(e.target.value)} autoFocus required />
+                  <input className="form-control form-control-lg" placeholder="Enter username..." value={username} onChange={e => setUsername(e.target.value)} autoFocus required data-testid="login-username-input" />
                 </div>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Password</label>
-                  <input type="password" className="form-control form-control-lg" placeholder="Enter password..." value={password} onChange={e => setPassword(e.target.value)} required />
+                  <input type="password" className="form-control form-control-lg" placeholder="Enter password..." value={password} onChange={e => setPassword(e.target.value)} required data-testid="login-password-input" />
                 </div>
-                <button className="btn btn-wiki btn-wiki-primary w-100 py-2" type="submit">Login</button>
+                <button className="btn btn-wiki btn-wiki-primary w-100 py-2" type="submit" data-testid="login-submit-btn">Login</button>
               </form>
             </>
           ) : (
@@ -85,18 +85,18 @@ export default function LoginForm() {
               <form onSubmit={handleRegister}>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Username</label>
-                  <input className="form-control form-control-lg" placeholder="Choose a username..." value={username} onChange={e => setUsername(e.target.value)} autoFocus required />
+                  <input className="form-control form-control-lg" placeholder="Choose a username..." value={username} onChange={e => setUsername(e.target.value)} autoFocus required data-testid="register-username-input" />
                 </div>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Password</label>
-                  <input type="password" className="form-control form-control-lg" placeholder="Min 4 characters..." value={password} onChange={e => setPassword(e.target.value)} required />
+                  <input type="password" className="form-control form-control-lg" placeholder="Min 4 characters..." value={password} onChange={e => setPassword(e.target.value)} required data-testid="register-password-input" />
                 </div>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Admin Password</label>
-                  <input type="password" className="form-control form-control-lg" placeholder="EDITOR_PASSWORD from .env..." value={adminPassword} onChange={e => setAdminPassword(e.target.value)} required />
+                  <input type="password" className="form-control form-control-lg" placeholder="EDITOR_PASSWORD from .env..." value={adminPassword} onChange={e => setAdminPassword(e.target.value)} required data-testid="register-admin-password-input" />
                   <small className="text-muted">Required to create new editors (set via <code>EDITOR_PASSWORD</code> env var).</small>
                 </div>
-                <button className="btn btn-wiki btn-wiki-primary w-100 py-2" type="submit">Register</button>
+                <button className="btn btn-wiki btn-wiki-primary w-100 py-2" type="submit" data-testid="register-submit-btn">Register</button>
               </form>
             </>
           )}
