@@ -30,7 +30,7 @@ app.use(session({
   cookie: { secure: false, httpOnly: true, maxAge: 24 * 60 * 60 * 1000 },
 }));
 
-app.use('/uploads', express.static(path.resolve(import.meta.dirname, '../../uploads')));
+app.use('/uploads', express.static(path.resolve(import.meta.dirname, '../uploads')));
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/api-docs.json', (_req, res) => res.json(swaggerSpec));

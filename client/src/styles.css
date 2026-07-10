@@ -156,9 +156,11 @@ body {
   padding: 0;
 }
 .wiki-content img {
-  max-width: 100%;
+  max-width: min(400px, 100%);
+  height: auto;
   border-radius: var(--radius-sm);
-  margin: 1.5rem 0;
+  margin: 1.5rem auto;
+  display: block;
   box-shadow: var(--shadow-md);
 }
 .wiki-content hr {

@@ -4,17 +4,16 @@ import { api, type WikiPageData } from '../api.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { marked } from 'marked';
 
-function insertAtCursor(textarea: HTMLTextAreaElement, before: string, after = '') {
+function insertAtCursor(value: string, textarea: HTMLTextAreaElement, before: string, after = ''): string {
   const start = textarea.selectionStart;
   const end = textarea.selectionEnd;
-  const selected = textarea.value.substring(start, end);
+  const selected = value.substring(start, end);
   const replacement = before + selected + after;
-  textarea.setRangeText(replacement, start, end, 'end');
-  textarea.focus();
+  return value.substring(0, start) + replacement + value.substring(end);
 }
 
-function wrapSelection(textarea: HTMLTextAreaElement, wrapper: string) {
-  insertAtCursor(textarea, wrapper, wrapper);
+function wrapSelection(value: string, textarea: HTMLTextAreaElement, wrapper: string): string {
+  return insertAtCursor(value, textarea, wrapper, wrapper);
 }
 
 export default function PageEditor() {
@@ -91,7 +90,7 @@ export default function PageEditor() {
       setUploadProgress(100);
       const ta = textareaRef.current;
       if (ta) {
-        insertAtCursor(ta, `![image](${url})`);
+        setContent(prev => insertAtCursor(prev, ta, `![image](${url})`));
       }
       setShowImageDialog(false);
     } catch (err: any) {
@@ -121,7 +120,7 @@ export default function PageEditor() {
     const url = imageUrl.trim();
     if (!url) return;
     const ta = textareaRef.current;
-    if (ta) insertAtCursor(ta, `![image](${url})`);
+    if (ta) setContent(prev => insertAtCursor(prev, ta, `![image](${url})`));
     setImageUrl('');
     setShowImageDialog(false);
   };
@@ -149,21 +148,24 @@ export default function PageEditor() {
   const handleToolbar = useCallback((cmd: string) => {
     const ta = textareaRef.current;
     if (!ta) return;
+    const update = (fn: (prev: string, ta: HTMLTextAreaElement) => string) => {
+      setContent(prev => fn(prev, ta));
+    };
     switch (cmd) {
-      case 'bold': wrapSelection(ta, '**'); break;
-      case 'italic': wrapSelection(ta, '*'); break;
-      case 'strike': wrapSelection(ta, '~~'); break;
-      case 'h1': insertAtCursor(ta, '# '); break;
-      case 'h2': insertAtCursor(ta, '## '); break;
-      case 'h3': insertAtCursor(ta, '### '); break;
-      case 'ul': insertAtCursor(ta, '- '); break;
-      case 'ol': insertAtCursor(ta, '1. '); break;
-      case 'quote': insertAtCursor(ta, '> '); break;
-      case 'code': wrapSelection(ta, '`'); break;
-      case 'codeblock': insertAtCursor(ta, '```\n', '\n```'); break;
-      case 'link': { const url = prompt('Enter URL:'); if (url) insertAtCursor(ta, '[', `](${url})`); break; }
+      case 'bold': update((p, t) => wrapSelection(p, t, '**')); break;
+      case 'italic': update((p, t) => wrapSelection(p, t, '*')); break;
+      case 'strike': update((p, t) => wrapSelection(p, t, '~~')); break;
+      case 'h1': update((p, t) => insertAtCursor(p, t, '# ')); break;
+      case 'h2': update((p, t) => insertAtCursor(p, t, '## ')); break;
+      case 'h3': update((p, t) => insertAtCursor(p, t, '### ')); break;
+      case 'ul': update((p, t) => insertAtCursor(p, t, '- ')); break;
+      case 'ol': update((p, t) => insertAtCursor(p, t, '1. ')); break;
+      case 'quote': update((p, t) => insertAtCursor(p, t, '> ')); break;
+      case 'code': update((p, t) => wrapSelection(p, t, '`')); break;
+      case 'codeblock': update((p, t) => insertAtCursor(p, t, '```\n', '\n```')); break;
+      case 'link': { const url = prompt('Enter URL:'); if (url) update((p, t) => insertAtCursor(p, t, '[', `](${url})`)); break; }
       case 'image': setShowImageDialog(true); setImageDialogTab('upload'); setImageUrl(''); setPreviewUrl(''); break;
-      case 'hr': insertAtCursor(ta, '\n---\n'); break;
+      case 'hr': update((p, t) => insertAtCursor(p, t, '\n---\n')); break;
     }
   }, []);
 
@@ -247,19 +249,26 @@ export default function PageEditor() {
                 <div>
                   <div className="d-flex flex-column align-items-center justify-content-center p-4 rounded-3"
                     style={{ border: '2px dashed var(--color-border)', background: 'var(--color-bg)', cursor: 'pointer', minHeight: '120px' }}
-                    onClick={() => fileInputRef.current?.click()}>
-                    {uploading ? (
+                    onClick={() => !uploading && fileInputRef.current?.click()}>
+                    {previewUrl ? (
+                      <div className="text-center position-relative">
+                        <img src={previewUrl} alt="preview" style={{ maxHeight: '180px', maxWidth: '100%', borderRadius: '8px' }} />
+                        {uploading && (
+                          <div className="position-absolute d-flex align-items-center justify-content-center" style={{ inset: 0, background: 'rgba(0,0,0,0.4)', borderRadius: '8px' }}>
+                            <div className="text-center text-white">
+                              <div className="spinner-border spinner-border-sm mb-2" role="status" />
+                              <div className="progress mt-1" style={{ width: '120px', height: '4px' }}>
+                                <div className="progress-bar bg-white" style={{ width: `${uploadProgress}%` }} />
+                              </div>
+                              <small>Uploading...</small>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : uploading ? (
                       <div className="text-center">
                         <div className="spinner-border spinner-border-sm text-primary mb-2" role="status" />
-                        <div className="progress mt-2" style={{ width: '200px', height: '6px' }}>
-                          <div className="progress-bar" style={{ width: `${uploadProgress}%` }} />
-                        </div>
                         <small className="text-muted mt-1 d-block">Uploading...</small>
-                      </div>
-                    ) : previewUrl ? (
-                      <div className="text-center">
-                        <img src={previewUrl} alt="preview" style={{ maxHeight: '150px', maxWidth: '100%', borderRadius: '8px', marginBottom: '0.5rem' }} />
-                        <small className="text-muted d-block">Uploading...</small>
                       </div>
                     ) : (
                       <>

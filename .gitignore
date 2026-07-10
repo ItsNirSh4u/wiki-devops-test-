@@ -2,5 +2,6 @@ node_modules/
 dist/
 .env
 .idea
+uploads
 server/uploads
 *.log

@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'node:path';
+import fs from 'node:fs';
 import { requireAuth } from '../middleware/auth.js';
 
+const uploadsDir = path.resolve(import.meta.dirname, '../../uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
+
 const storage = multer.diskStorage({
-  destination: path.resolve(import.meta.dirname, '../../uploads'),
+  destination: uploadsDir,
   filename: (_req, file, cb) => {
     const unique = Date.now() + '-' + Math.round(Math.random() * 1E9);
     cb(null, unique + path.extname(file.originalname));
