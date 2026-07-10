@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongo:27017/wiki-devops
+      - EDITOR_PASSWORD=${EDITOR_PASSWORD:-admin123}
+      - SESSION_SECRET=${SESSION_SECRET:-change-me-in-production}
+    volumes:
+      - uploads:/app/server/uploads
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  uploads:

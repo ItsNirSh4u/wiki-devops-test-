@@ -35,6 +35,25 @@ npm start
 
 The Express server serves both the API and the built frontend on port 3000.
 
+## Deploy with Docker
+
+```bash
+# Start both the app and MongoDB
+docker compose up -d
+
+# Open http://localhost:3000
+```
+
+To stop:
+```bash
+docker compose down
+```
+
+To remove data as well:
+```bash
+docker compose down -v
+```
+
 ## Environment Variables
 
 | Variable           | Default                                          | Description                    |
