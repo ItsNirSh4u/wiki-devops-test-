@@ -54,6 +54,63 @@ To remove data as well:
 docker compose down -v
 ```
 
+## Infrastructure Setup (Ansible)
+
+Ansible provisions and configures the GCP infrastructure this app deploys to. Ansible does **not** support Windows as a control node, so it must run from a Linux environment.
+
+**Prerequisites (do these once, outside the terminal):**
+- A GCP project with billing enabled and the Compute Engine API enabled.
+- A GCP service account with the `Compute Admin` and `Service Account User` roles, with a JSON key downloaded.
+
+### 1. Windows only: install WSL2 + Ubuntu
+
+macOS/Linux users can skip to step 2.
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart if prompted, then open the Ubuntu app once to set a Unix username/password. From now on, run every command below from inside that Ubuntu shell (`wsl` from PowerShell, or the Ubuntu app).
+
+### 2. Create a Python virtual environment
+
+Create it inside your Linux home directory (`~/...`), **not** on a Windows-mounted drive (`/mnt/c/...`) — Python venvs rely on symlinks that Windows-mounted filesystems don't support reliably, and creation will fail with permission errors there.
+
+```bash
+python3 -m venv ~/.venvs/wiki-devops
+source ~/.venvs/wiki-devops/bin/activate
+```
+
+### 3. Install Ansible and the GCP collection
+
+```bash
+./ansible/setup.sh
+```
+
+Installs Ansible, the `google.cloud` collection, and prints both versions to verify (fails fast if your virtualenv isn't active).
+
+### 4. Generate an SSH keypair
+
+Used by Ansible to access the provisioned VM. Run inside WSL/Linux, not Windows:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
+```
+
+### 5. Store the GCP service account key
+
+Place the downloaded JSON key in `.creds/` at the repo root (already covered by `.gitignore`) — never commit it.
+
+### Running the playbooks
+
+Each session: activate the venv, then `cd` into wherever this repo is checked out (e.g. `/mnt/c/Users/<you>/.../wiki-devops` on Windows/WSL) before running Ansible commands.
+
+```bash
+source ~/.venvs/wiki-devops/bin/activate
+cd <path-to-this-repo>
+ansible-playbook ansible/provision.yml
+```
+
 ## Environment Variables
 
 | Variable           | Default                                          | Description                    |

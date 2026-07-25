@@ -5,3 +5,7 @@ dist/
 uploads
 server/uploads
 *.log
+.docs/
+.claude/
+.creds/*
+.vscode/
