@@ -101,14 +101,32 @@ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
 
 Place the downloaded JSON key in `.creds/` at the repo root (already covered by `.gitignore`) — never commit it.
 
+### 6. Create the secrets vault
+
+`configure.yml` reads the app's secrets from an encrypted Ansible Vault file, which isn't in the repo yet:
+
+```bash
+ansible-vault create ansible/group_vars/vault.yml
+```
+
+Enter:
+```yaml
+vault_editor_password: <a real password>
+vault_session_secret: <a long random string>
+```
+
+Save the vault password itself somewhere durable outside the repo (a password manager, or a local file) — never in the project itself including  `.env` or git.
+
+> WSL note: if the repo lives on a Windows-mounted drive (`/mnt/c/...`), `ansible-vault create`/`edit` fails writing back to it (a drvfs permissions limitation). Create/edit the file at a native path instead (e.g. `~/vault.yml`), then `cp` it into `ansible/group_vars/vault.yml`.
+
 ### Running the playbooks
 
-Each session: activate the venv, then `cd` into wherever this repo is checked out (e.g. `/mnt/c/Users/<you>/.../wiki-devops` on Windows/WSL) before running Ansible commands.
+Each session: activate the venv, then `cd` into wherever this repo is checked out (e.g. `/mnt/c/Users/<you>/.../wiki-devops` on Windows/WSL) before running Ansible commands. `provision.yml` and `configure.yml` must run together in one command — `configure.yml` targets the host `provision.yml` registers dynamically, which only exists for the duration of a single run.
 
 ```bash
 source ~/.venvs/wiki-devops/bin/activate
 cd <path-to-this-repo>
-ansible-playbook ansible/provision.yml
+ansible-playbook ansible/provision.yml ansible/configure.yml --vault-password-file <path-to-your-vault-password-file>
 ```
 
 ## Environment Variables
