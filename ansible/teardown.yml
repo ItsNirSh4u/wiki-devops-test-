@@ -1,0 +1,58 @@
+- name: Tear down GCP infrastructure for the wiki app
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - group_vars/env
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+  tasks:
+    - name: Delete server instance
+      google.cloud.gcp_compute_instance:
+        name: "{{ server_name }}"
+        zone: "{{ gcp_zone }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: absent
+
+    - name: Delete firewall rule - allow app port
+      google.cloud.gcp_compute_firewall:
+        name: "{{ vpc_name }}-allow-app"
+        network:
+          selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/global/networks/{{ vpc_name }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: absent
+
+    - name: Delete firewall rule - allow SSH
+      google.cloud.gcp_compute_firewall:
+        name: "{{ vpc_name }}-allow-ssh"
+        network:
+          selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/global/networks/{{ vpc_name }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: absent
+
+    - name: Delete subnet
+      google.cloud.gcp_compute_subnetwork:
+        name: "{{ subnet_name }}"
+        region: "{{ gcp_region }}"
+        ip_cidr_range: "{{ subnet_cidr }}"
+        network:
+          selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/global/networks/{{ vpc_name }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: absent
+
+    - name: Delete VPC network
+      google.cloud.gcp_compute_network:
+        name: "{{ vpc_name }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: absent

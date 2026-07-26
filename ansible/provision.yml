@@ -1,0 +1,101 @@
+- name: Provision GCP infrastructure for the wiki app
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - group_vars/env
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+  tasks:
+    - name: Create VPC network
+      google.cloud.gcp_compute_network:
+        name: "{{ vpc_name }}"
+        auto_create_subnetworks: false
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: present
+      register: network
+
+    - name: Create subnet
+      google.cloud.gcp_compute_subnetwork:
+        name: "{{ subnet_name }}"
+        ip_cidr_range: "{{ subnet_cidr }}"
+        network: "{{ network }}"
+        region: "{{ gcp_region }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: present
+      register: subnet
+
+    - name: Create firewall rule - allow SSH
+      google.cloud.gcp_compute_firewall:
+        name: "{{ vpc_name }}-allow-ssh"
+        network: "{{ network }}"
+        allowed:
+          - ip_protocol: tcp
+            ports:
+              - "22"
+        source_ranges:
+          - "0.0.0.0/0"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: present
+
+    - name: Create firewall rule - allow app port
+      google.cloud.gcp_compute_firewall:
+        name: "{{ vpc_name }}-allow-app"
+        network: "{{ network }}"
+        allowed:
+          - ip_protocol: tcp
+            ports:
+              - "{{ app_port }}"
+        source_ranges:
+          - "0.0.0.0/0"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: present
+
+    - name: Create server instance
+      google.cloud.gcp_compute_instance:
+        name: "{{ server_name }}"
+        machine_type: "{{ machine_type }}"
+        zone: "{{ gcp_zone }}"
+        project: "{{ gcp_project }}"
+        auth_kind: "{{ gcp_auth_kind }}"
+        service_account_file: "{{ gcp_cred_file }}"
+        state: present
+        disks:
+          - auto_delete: true
+            boot: true
+            initialize_params:
+              source_image: "{{ gcp_ubuntu_image }}"
+        network_interfaces:
+          - network: "{{ network }}"
+            subnetwork: "{{ subnet }}"
+            access_configs:
+              - name: External NAT
+                type: ONE_TO_ONE_NAT
+        labels:
+          environment: "{{ env }}"
+        metadata:
+          ssh-keys: "{{ ssh_user }}:{{ lookup('file', ssh_public_key_file) }}"
+      register: instance
+
+    - name: Wait for SSH to be available
+      ansible.builtin.wait_for:
+        host: "{{ instance.networkInterfaces[0].accessConfigs[0].natIP }}"
+        port: 22
+        timeout: 300
+
+    - name: Add instance to the app group for the next play
+      ansible.builtin.add_host:
+        hostname: "{{ instance.networkInterfaces[0].accessConfigs[0].natIP }}"
+        groups: app
+        ansible_user: "{{ ssh_user }}"
+        ansible_ssh_private_key_file: "{{ ssh_private_key_file }}"
+        ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
