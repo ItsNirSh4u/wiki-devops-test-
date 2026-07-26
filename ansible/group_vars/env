@@ -12,7 +12,6 @@ server_name: wiki-devops-vm
 machine_type: e2-micro
 gcp_ubuntu_image: projects/ubuntu-os-cloud/global/images/family/ubuntu-2404-lts-amd64
 app_port: "3000"
-env: production
 dockerhub_image: "changeme/wiki-devops:latest"
 
 ssh_user: ubuntu

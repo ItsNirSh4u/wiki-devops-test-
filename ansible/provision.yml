@@ -15,7 +15,6 @@
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
-        state: present
       register: network
 
     - name: Create subnet
@@ -27,7 +26,6 @@
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
-        state: present
       register: subnet
 
     - name: Create firewall rule - allow SSH
@@ -43,7 +41,6 @@
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
-        state: present
 
     - name: Create firewall rule - allow app port
       google.cloud.gcp_compute_firewall:
@@ -58,7 +55,6 @@
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
-        state: present
 
     - name: Create server instance
       google.cloud.gcp_compute_instance:
@@ -68,7 +64,6 @@
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
-        state: present
         disks:
           - auto_delete: true
             boot: true
@@ -80,8 +75,6 @@
             access_configs:
               - name: External NAT
                 type: ONE_TO_ONE_NAT
-        labels:
-          environment: "{{ env }}"
         metadata:
           ssh-keys: "{{ ssh_user }}:{{ lookup('file', ssh_public_key_file) }}"
       register: instance

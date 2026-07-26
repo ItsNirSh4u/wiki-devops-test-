@@ -2,7 +2,7 @@
   hosts: app
   user: "{{ ssh_user }}"
   become: true
-  gather_facts: true
+  gather_facts: false
   vars_files:
     - group_vars/env
     - group_vars/vault.yml

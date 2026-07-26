@@ -9,4 +9,3 @@ server/uploads
 .claude/
 .creds/*
 .vscode/
-.ansible-tmp/
