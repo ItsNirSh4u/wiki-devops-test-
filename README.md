@@ -129,6 +129,17 @@ cd <path-to-this-repo>
 ansible-playbook ansible/provision.yml ansible/configure.yml --vault-password-file <path-to-your-vault-password-file>
 ```
 
+### GitHub Secrets for CI/CD
+
+Two separate pipeline jobs need different secrets (repo Settings → Secrets and variables → Actions). The deploy step connects over SSH and runs `docker compose pull && docker compose up -d` on the VM directly — it does not re-run Ansible.
+
+| Secret              | Used by            | Notes                                                          |
+| -------------------- | ------------------ | --------------------------------------------------------------- |
+| `GCP_VM_IP`          | SSH deploy step     | Printed at the end of `provision.yml` — re-save after every teardown/recreate, or the deploy step breaks silently |
+| `SSH_PRIVATE_KEY`    | SSH deploy step     | Matches the public key Ansible injects into the instance's metadata |
+| `DOCKERHUB_USERNAME` | Build-and-push step | Separate job, never touches the VM                              |
+| `DOCKERHUB_TOKEN`    | Build-and-push step | Separate job, never touches the VM                              |
+
 ## Environment Variables
 
 | Variable           | Default                                          | Description                    |

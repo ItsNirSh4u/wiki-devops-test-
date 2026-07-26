@@ -99,3 +99,7 @@
         ansible_user: "{{ ssh_user }}"
         ansible_ssh_private_key_file: "{{ ssh_private_key_file }}"
         ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+
+    - name: Print the instance's external IP
+      ansible.builtin.debug:
+        msg: "VM external IP: {{ instance.networkInterfaces[0].accessConfigs[0].natIP }}"
