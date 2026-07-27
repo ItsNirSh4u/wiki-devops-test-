@@ -54,6 +54,92 @@ To remove data as well:
 docker compose down -v
 ```
 
+## Infrastructure Setup (Ansible)
+
+Ansible provisions and configures the GCP infrastructure this app deploys to. Ansible does **not** support Windows as a control node, so it must run from a Linux environment.
+
+**Prerequisites (do these once, outside the terminal):**
+- A GCP project with billing enabled and the Compute Engine API enabled.
+- A GCP service account with the `Compute Admin` and `Service Account User` roles, with a JSON key downloaded.
+
+### 1. Windows only: install WSL2 + Ubuntu
+
+macOS/Linux users can skip to step 2.
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart if prompted, then open the Ubuntu app once to set a Unix username/password. From now on, run every command below from inside that Ubuntu shell (`wsl` from PowerShell, or the Ubuntu app).
+
+### 2. Create a Python virtual environment
+
+Create it inside your Linux home directory (`~/...`), **not** on a Windows-mounted drive (`/mnt/c/...`) — Python venvs rely on symlinks that Windows-mounted filesystems don't support reliably, and creation will fail with permission errors there.
+
+```bash
+python3 -m venv ~/.venvs/wiki-devops
+source ~/.venvs/wiki-devops/bin/activate
+```
+
+### 3. Install Ansible and the GCP collection
+
+```bash
+./ansible/setup.sh
+```
+
+Installs Ansible, the `google.cloud` collection, and prints both versions to verify (fails fast if your virtualenv isn't active).
+
+### 4. Generate an SSH keypair
+
+Used by Ansible to access the provisioned VM. Run inside WSL/Linux, not Windows:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
+```
+
+### 5. Store the GCP service account key
+
+Place the downloaded JSON key in `.creds/` at the repo root (already covered by `.gitignore`) — never commit it.
+
+### 6. Create the secrets vault
+
+`configure.yml` reads the app's secrets from an encrypted Ansible Vault file, which isn't in the repo yet:
+
+```bash
+ansible-vault create ansible/group_vars/vault.yml
+```
+
+Enter:
+```yaml
+vault_editor_password: <a real password>
+vault_session_secret: <a long random string>
+```
+
+Save the vault password itself somewhere durable outside the repo (a password manager, or a local file) — never in the project itself including  `.env` or git.
+
+> WSL note: if the repo lives on a Windows-mounted drive (`/mnt/c/...`), `ansible-vault create`/`edit` fails writing back to it (a drvfs permissions limitation). Create/edit the file at a native path instead (e.g. `~/vault.yml`), then `cp` it into `ansible/group_vars/vault.yml`.
+
+### Running the playbooks
+
+Each session: activate the venv, then `cd` into wherever this repo is checked out (e.g. `/mnt/c/Users/<you>/.../wiki-devops` on Windows/WSL) before running Ansible commands. `provision.yml` and `configure.yml` must run together in one command — `configure.yml` targets the host `provision.yml` registers dynamically, which only exists for the duration of a single run.
+
+```bash
+source ~/.venvs/wiki-devops/bin/activate
+cd <path-to-this-repo>
+ansible-playbook ansible/provision.yml ansible/configure.yml --vault-password-file <path-to-your-vault-password-file>
+```
+
+### GitHub Secrets for CI/CD
+
+Two separate pipeline jobs need different secrets (repo Settings → Secrets and variables → Actions). The deploy step connects over SSH and runs `docker compose pull && docker compose up -d` on the VM directly — it does not re-run Ansible.
+
+| Secret              | Used by            | Notes                                                          |
+| -------------------- | ------------------ | --------------------------------------------------------------- |
+| `GCP_VM_IP`          | SSH deploy step     | Printed at the end of `provision.yml` — re-save after every teardown/recreate, or the deploy step breaks silently |
+| `SSH_PRIVATE_KEY`    | SSH deploy step     | Matches the public key Ansible injects into the instance's metadata |
+| `DOCKERHUB_USERNAME` | Build-and-push step | Separate job, never touches the VM                              |
+| `DOCKERHUB_TOKEN`    | Build-and-push step | Separate job, never touches the VM                              |
+
 ## Environment Variables
 
 | Variable           | Default                                          | Description                    |

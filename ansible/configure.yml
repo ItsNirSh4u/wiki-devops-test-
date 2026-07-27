@@ -1,0 +1,40 @@
+- name: Configure the instance and deploy the app
+  hosts: app
+  user: "{{ ssh_user }}"
+  become: true
+  gather_facts: false
+  vars_files:
+    - group_vars/env
+    - group_vars/vault.yml
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+
+  tasks:
+    - name: Install Docker Engine and Compose plugin
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        update_cache: true
+
+    - name: Add ssh user to the docker group
+      ansible.builtin.user:
+        name: "{{ ssh_user }}"
+        groups: docker
+        append: true
+
+    - name: Enable and start Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Deploy docker-compose.yml
+      ansible.builtin.template:
+        src: templates/docker-compose.yml.j2
+        dest: "/home/{{ ssh_user }}/docker-compose.yml"
+
+    - name: Run the app with Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "/home/{{ ssh_user }}"
