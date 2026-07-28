@@ -9,3 +9,5 @@ server/uploads
 .claude/
 .creds/*
 .vscode/
+__pycache__/
+.pytest_cache/
