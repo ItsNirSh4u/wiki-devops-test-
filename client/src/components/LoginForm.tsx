@@ -63,7 +63,7 @@ export default function LoginForm() {
             <>
               <h2 className="fw-bold mb-1 text-center" style={{ letterSpacing: '-0.02em' }}>Welcome Back</h2>
               <p className="text-muted mb-4 text-center">Login to manage wiki pages.</p>
-              {error && <div className="alert alert-danger">{error}</div>}
+              {error && <div className="alert alert-danger" data-testid="login-error">{error}</div>}
               <form onSubmit={handleLogin}>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Username</label>
@@ -80,8 +80,8 @@ export default function LoginForm() {
             <>
               <h2 className="fw-bold mb-1 text-center" style={{ letterSpacing: '-0.02em' }}>New Editor</h2>
               <p className="text-muted mb-4 text-center">Create a new editor account.</p>
-              {error && <div className="alert alert-danger">{error}</div>}
-              {success && <div className="alert alert-success">{success}</div>}
+              {error && <div className="alert alert-danger" data-testid="register-error">{error}</div>}
+              {success && <div className="alert alert-success" data-testid="register-success">{success}</div>}
               <form onSubmit={handleRegister}>
                 <div className="mb-3">
                   <label className="form-label fw-medium">Username</label>
