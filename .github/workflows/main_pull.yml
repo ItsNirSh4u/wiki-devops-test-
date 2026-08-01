@@ -1,0 +1,30 @@
+name: test app
+on:
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker compose build 
+      - name: Run Docker
+        env:
+          EDITOR_PASSWORD: admin
+          SESSION_SECRET: test-secret
+        run: docker compose up -d --no-build
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: "3.9"
+      - name: Install software
+        run: sudo apt-get update && sudo apt-get install -y chromium-browser
+
+      - name: Install the necessary packages
+        run: pip install selenium pytest
+
+      - name: Run the PyTest script
+        run: pytest tests/test_wiki.py -rA
