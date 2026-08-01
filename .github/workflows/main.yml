@@ -27,7 +27,7 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY  }}
           port: ${{ secrets.PORT }}
-          script_stop: true
           script: |
+            set -e
             cd ~
             sudo docker compose pull && sudo docker compose up -d --force-recreate
