@@ -42,7 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Wiki Devops
           </Link>
           <div className="d-flex align-items-center gap-2 flex-shrink-0" ref={searchRef} style={{ position: 'relative' }}>
-            <input className="search-input form-control form-control-sm" placeholder="Search pages..." value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowResults(true); }} onFocus={() => searchQuery.trim().length >= 2 && setShowResults(true)} style={{ width: '220px' }} data-testid="layout-search-input" />
+            <input className="search-input form-control form-control-sm" placeholder="Search pages...." value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowResults(true); }} onFocus={() => searchQuery.trim().length >= 2 && setShowResults(true)} style={{ width: '220px' }} data-testid="layout-search-input" />
             {showResults && searchResults.length > 0 && (
               <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1050, background: '#fff', border: '1px solid #e2e8f0', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', marginTop: '4px', overflow: 'hidden' }}>
                 {searchResults.slice(0, 8).map(p => (
