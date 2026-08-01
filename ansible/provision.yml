@@ -76,7 +76,7 @@
               - name: External NAT
                 type: ONE_TO_ONE_NAT
         metadata:
-          ssh-keys: "{{ ssh_user }}:{{ lookup('file', ssh_public_key_file) }}"
+          ssh-keys: "{{ ssh_user }}:{{ lookup('file', ssh_public_key_file) }}\n{{ ssh_user }}:{{ lookup('file', ci_ssh_public_key_file) }}"
       register: instance
 
     - name: Wait for SSH to be available
