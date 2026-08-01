@@ -17,3 +17,4 @@ dockerhub_image: "changeme/wiki-devops:latest"
 ssh_user: ubuntu
 ssh_public_key_file: ~/.ssh/id_ed25519.pub
 ssh_private_key_file: ~/.ssh/id_ed25519
+ci_ssh_public_key_file: ~/.ssh/id_ed25519_ci.pub
