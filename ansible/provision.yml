@@ -36,8 +36,6 @@
           - ip_protocol: tcp
             ports:
               - "22"
-        source_ranges:
-          - "0.0.0.0/0"
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
@@ -50,8 +48,6 @@
           - ip_protocol: tcp
             ports:
               - "{{ app_port }}"
-        source_ranges:
-          - "0.0.0.0/0"
         project: "{{ gcp_project }}"
         auth_kind: "{{ gcp_auth_kind }}"
         service_account_file: "{{ gcp_cred_file }}"
@@ -83,7 +79,6 @@
       ansible.builtin.wait_for:
         host: "{{ instance.networkInterfaces[0].accessConfigs[0].natIP }}"
         port: 22
-        timeout: 300
 
     - name: Add instance to the app group for the next play
       ansible.builtin.add_host:
